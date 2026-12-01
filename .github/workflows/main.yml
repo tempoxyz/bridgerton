@@ -35,10 +35,14 @@ jobs:
     # .github/sts/changesets.sts.yaml): the built-in GITHUB_TOKEN is not
     # allowed to create pull requests, and a push made with it would not
     # trigger the PR's verification workflows, so checkout persists the App
-    # token for the action's git pushes.
+    # token for the action's git pushes. npm publishes through trusted
+    # publishing: npm exchanges this job's OIDC token for a one-time publish
+    # token, so no npm token is stored, and its trusted publisher accepts
+    # only this workflow in the npm environment.
     permissions:
       contents: read
       id-token: write
+    environment: npm
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -54,6 +58,14 @@ jobs:
           fetch-depth: 0
           token: ${{ steps.sts.outputs.token }}
       - uses: tempoxyz/gh-actions/vendor/oven-sh/setup-bun@35019557465e3c38ee3468be171771fd73577584 # 2026-10-20T06-22-38Z-35019557
+      # changeset publish runs the npm CLI, which needs 11.5.1 or later for trusted publishing.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Check npm supports trusted publishing
+        run: |
+          npm --version
+          node -e 'const [major, minor, patch] = process.argv[1].split(".").map(Number); if (major < 11 || (major === 11 && (minor < 5 || (minor === 5 && patch < 1)))) throw Error("npm " + process.argv[1] + " cannot use trusted publishing")' "$(npm --version)"
       - run: bun install --frozen-lockfile
       - uses: tempoxyz/gh-actions/vendor/changesets/action@35019557465e3c38ee3468be171771fd73577584 # 2026-10-20T06-22-38Z-35019557
         with:
@@ -65,4 +77,4 @@ jobs:
           create-github-releases: true
         env:
           GITHUB_TOKEN: ${{ steps.sts.outputs.token }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_CONFIG_PROVENANCE: 'true'
