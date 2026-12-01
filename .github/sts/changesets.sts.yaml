@@ -3,8 +3,11 @@
 # changesets/action, and pushes its version branch. Replaces the built-in
 # GITHUB_TOKEN so the org can turn off "Allow GitHub Actions to create and
 # approve pull requests".
-subject: repo:tempoxyz@211589300/bridgerton@1191056006:ref:refs/heads/master
+# The job runs in the `npm` environment, which replaces the `ref` form of the subject.
+subject: repo:tempoxyz@211589300/bridgerton@1191056006:environment:npm
 claim_pattern:
+  # The environment's branch policy lives outside the repository, so the ref is checked here too.
+  ref: refs/heads/master
   job_workflow_ref: tempoxyz/bridgerton/\.github/workflows/main\.yml@refs/heads/master
 permissions:
   contents: write
