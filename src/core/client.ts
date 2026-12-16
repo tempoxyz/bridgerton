@@ -72,8 +72,8 @@ function request(method: string, path: string, body?: Record<string, unknown>, o
     'Api-Key': apiKey,
     'Content-Type': 'application/json',
   }
-  if ((method === 'POST' || method === 'PUT') && !opts?.skipIdempotency)
-    h['Idempotency-Key'] = crypto.randomUUID()
+  // Bridge accepts Idempotency-Key only on POST; PUT requests that carry one are refused.
+  if (method === 'POST' && !opts?.skipIdempotency) h['Idempotency-Key'] = crypto.randomUUID()
 
   return fetch(url(path), {
     method,
@@ -89,7 +89,7 @@ async function requestBinary(method: string, path: string, body?: Record<string,
     'Api-Key': apiKey,
     'Content-Type': 'application/json',
   }
-  if (method === 'POST' || method === 'PUT') h['Idempotency-Key'] = crypto.randomUUID()
+  if (method === 'POST') h['Idempotency-Key'] = crypto.randomUUID()
 
   const res = await fetch(url(path), {
     method,
