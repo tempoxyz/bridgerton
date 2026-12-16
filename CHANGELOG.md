@@ -1,5 +1,11 @@
 # bridgerton
 
+## 0.7.1
+
+### Patch Changes
+
+- [#42](https://github.com/tempoxyz/bridgerton/pull/42) [`534d708`](https://github.com/tempoxyz/bridgerton/commit/534d708236fe9f838b4742af6618fee5a9744f91) Thanks [@gorried](https://github.com/gorried)! - Stop sending an `Idempotency-Key` header on PUT requests. Bridge refuses PUTs that carry one ("Unexpected Idempotency Key"), which broke `liquidation update` and the other update commands.
+
 ## 0.7.0
 
 ### Minor Changes
