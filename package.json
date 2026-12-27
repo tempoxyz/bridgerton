@@ -1,6 +1,6 @@
 {
   "name": "bridgerton",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "type": "module",
   "description": "Bridge.xyz stablecoin infrastructure CLI.",
   "license": "MIT",
